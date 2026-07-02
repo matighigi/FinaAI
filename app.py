@@ -1,7 +1,7 @@
 import streamlit as st
 import os
 
-# Intentamos importar Groq de forma segura
+# Importamos Groq
 try:
     from groq import Groq
 except ImportError:
@@ -55,7 +55,6 @@ with st.sidebar:
     )
     
     st.markdown("---")
-    # Ponemos el botón destacado en la barra lateral
     botón_generar = st.button("🚀 Generar Diagnóstico", use_container_width=True)
 
 # --- PANEL CENTRAL PRINCIPAL ---
@@ -70,7 +69,7 @@ st.markdown(
 
 st.markdown("---")
 
-# Tarjetas estáticas de bienvenida o ayuda visual si el usuario todavía no tocó el botón
+# Tarjetas estáticas de bienvenida y ayuda visual si el usuario todavía no tocó el botón
 if not botón_generar:
     st.info("👈 Ingresa tus datos en la barra lateral izquierda y presiona el botón para comenzar.")
     
@@ -98,14 +97,14 @@ if botón_generar:
         st.markdown("### 📈 Indicadores Financieros Rápidos")
         col_kpi1, col_kpi2, col_kpi3 = st.columns(3)
         with col_kpi1:
-            st.metric("Ingresos Totales", f"${ingresos:,} USD")
+            st.metric("Ingresos Totales", f"${ingresos:,}")
         with col_kpi2:
-            st.metric("Gastos Registrados", f"${gastos:,} USD", delta=f"-${gastos:,}", delta_color="inverse")
+            st.metric("Gastos Registrados", f"${gastos:,}", delta=f"-${gastos:,}", delta_color="inverse")
         with col_kpi3:
             # Si ahorra positivo muestra verde, si da negativo muestra rojo automáticamente
             st.metric(
                 "Capacidad de Ahorro", 
-                f"${saldo_restante:,} USD", 
+                f"${saldo_restante:,}", 
                 delta=f"{porcentaje_ahorro}% disponible",
                 delta_color="normal" if saldo_restante >= 0 else "inverse"
             )
@@ -121,16 +120,18 @@ if botón_generar:
             with st.spinner("Conectando en vivo con los servidores de Groq (Llama 3.1)..."):
                 
                 prompt_sistema = (
-                    "Eres un asesor financiero experto enfocado en finanzas personales. "
-                    "Tu tarea es analizar los ingresos, gastos y objetivos del usuario. "
-                    "Debes responder en ESPAÑOL de forma obligatoria estructurando tu salida estrictamente con el siguiente formato Markdown:\n"
-                    "## 📊 Diagnóstico Actual\n(Análisis de la salud financiera del usuario)\n"
-                    "## ⚖️ Análisis Presupuestario (Regla 50/30/20)\n(Evalúa la distribución de sus gastos)\n"
-                    "## 🎯 Plan de Acción para lograr el Objetivo\n(Pasos numerados concretos para alcanzar su meta)\n"
+                    "Eres un asesor financiero experto en pesos argentinos. "
+                    "TU REGLA MÁS IMPORTANTE: Todas las cantidades monetarias DEBEN expresarse exclusivamente en pesos ($). "
+                    "ESTÁ PROHIBIDO mencionar dólares, USD o divisas extranjeras. "
+                    "Si el usuario ingresa números, trátalos siempre como pesos argentinos. "
+                    "Debes responder en ESPAÑOL con este formato Markdown obligatorio:\n"
+                    "## 📊 Diagnóstico Actual\n(Análisis de la salud financiera en pesos $)\n"
+                    "## ⚖️ Análisis Presupuestario (Regla 50/30/20)\n(Distribución del presupuesto en $)\n"
+                    "## 🎯 Plan de Acción para lograr el Objetivo\n(Pasos numerados en $)\n"
                     "Sé realista, motivador y directo."
                 )
                 
-                mensaje_usuario = f"Ingresos mensuales: ${ingresos} USD. Gastos mensuales: ${gastos} USD. Mi objetivo: {objetivo}"
+                mensaje_usuario = f"Ingresos mensuales: ${ingresos}. Gastos mensuales: ${gastos}. Mi objetivo: {objetivo}"
                 
                 try:
                     chat_completion = client.chat.completions.create(
@@ -144,7 +145,7 @@ if botón_generar:
                     
                     st.success("¡Diagnóstico estratégico generado con éxito!")
                     
-                    # Diseñamos un contenedor con borde para enmarcar la respuesta de la IA tipo Chat
+                    # Diseñamos un contenedor con borde para enmarcar la respuesta de la IA tipo chat
                     with st.container(border=True):
                         with st.chat_message("assistant", avatar="💰"):
                             st.markdown(chat_completion.choices[0].message.content)
@@ -154,7 +155,7 @@ if botón_generar:
 
 st.markdown("<br><br>", unsafe_allow_html=True)
 
-# SECCIÓN EXPANDIBLE (Rúbrica obligatoria)
+# SECCIÓN EXPANDIBLE
 with st.expander("ℹ️ ¿Cómo funciona FinaAI? (Información del Sistema)"):
     st.markdown(
         """
